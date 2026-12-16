@@ -1,0 +1,26 @@
+# Use a public-file allowlist. Local copies and chat exports must stay private.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/NOTICE.md
+!/LICENSE
+!/build.py
+!/copy-site-macos.command
+!/ST-Draft-Rescue.html
+!/src/
+/src/*
+!/src/app.js
+!/src/blob-reader.js
+!/src/decode.js
+!/src/level.js
+!/src/sqlite.js
+!/src/worker.js
+!/src/page.html
+!/src/screen.css
+!/vendor/
+/vendor/*
+!/vendor/fzstd/
+/vendor/fzstd/*
+!/vendor/fzstd/index.js
+!/vendor/fzstd/LICENSE

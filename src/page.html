@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head>
+<!-- Copyright (C) 2026 ST Draft Rescue contributors
+SPDX-License-Identifier: AGPL-3.0-or-later -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src data:; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ST Draft Rescue · 酒馆草稿救援</title>
+<style>/*STYLE*/</style></head>
+<body><main>
+<header><svg aria-hidden="true" viewBox="0 0 40 40" width="38" height="38"><rect width="40" height="40" rx="11" fill="#1b5f50"/><g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" stroke="#fff"><path d="M12 9h12l5 5v15a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2M23 9v6h6M16 21h8m-8 5h5"/></g></svg><strong>ST Draft Rescue</strong><span class="seal">离线 · 只读副本</span></header>
+<h1>酒馆草稿救援 <small>适配咕咕助手 · 非官方</small></h1>
+<p>选择整个 Gugu-copy 文件夹。建议第一次留空关键词，扫描完成后再筛选角色。</p>
+<section class="pick">
+<label for="term">角色名或一句原话 <span class="minor">（可选，留空查找全部）</span></label>
+<div class="row"><input id="term" class="grow" type="search" placeholder="输入角色名或丢失片段中的一句话" autocomplete="off" spellcheck="false">
+<input type="file" id="folder" webkitdirectory multiple><button class="primary" id="choose">选择副本文件夹</button></div>
+<p class="minor">选整个 Gugu-copy 文件夹，或同时装有 .leveldb 和 .blob 的上级目录。Chrome 可能显示“上传”；此文件无网络请求，可断网使用。</p>
+<div class="row pad" id="tools" hidden style="display:none"><button id="again">用当前条件重查</button><button id="clear">清除本页结果</button></div>
+<div aria-live="polite"><p id="status" class="pad"></p><progress id="progress" hidden></progress><p id="notice"></p></div>
+<details id="diag" class="pad" hidden><summary>读取诊断 · 不含角色名和聊天正文</summary><p id="report" style="white-space:pre-wrap;overflow-wrap:anywhere" class="minor"></p></details>
+</section>
+<section id="results" hidden>
+<div class="row" id="bar"><h2 id="found"></h2><select id="order" aria-label="排序"><option value="length">楼层从高到低</option><option value="time">时间从新到旧</option></select></div>
+<input type="search" id="narrow" style="width:100%;margin-bottom:10px" aria-label="筛选已找到的角色" placeholder="在结果里筛角色名或聊天名，无需重新读文件" autocomplete="off" spellcheck="false">
+<p class="minor">咕咕从第 0 层开始计数。时间取自草稿，JSONL 则用文件修改时间。不同分支可能同层，请对照末尾内容。</p>
+<div id="list"></div><button id="next" hidden>继续显示</button>
+</section>
+<details><summary>如何复制原电脑的 Chrome 站点数据？</summary><ol>
+<li>先不要打开目标角色。macOS 可运行随附的 copy-site-macos.command，输入访问酒馆时用的 IP 或域名，在“下载”找到 Gugu-copy 文件夹。</li>
+<li>macOS 手动复制：访达按 ⌘⇧G，输入 <code>~/Library/Application Support/Google/Chrome/</code>，依次查看 <code>Default</code>、<code>Profile 1</code> 等文件夹里的 <code>IndexedDB</code>。</li>
+<li>Windows 手动复制：在资源管理器的地址栏粘贴 <code>%LOCALAPPDATA%\Google\Chrome\User Data\</code>，打开对应配置下的 <code>IndexedDB</code>。</li>
+<li>按原来的网址找。例如 <code>http://192.0.2.10:8000</code> 对应 <code>http_192.0.2.10_8000</code> 开头的目录。把相应的目录一起复制到一个新文件夹，不要移动原件。</li>
+<li>把整份副本和本网页带到内存较充足的电脑。在 Chrome 里打开本网页，选择副本的总目录。无需启动 ST。</li>
+</ol></details>
+<details><summary>没找到理想版本，接下来怎么做？</summary><ol>
+<li>清空关键词重查，核对当时的 Chrome 配置、IP 或域名、协议和端口。检查是否漏掉同名的 .blob 目录。</li>
+<li>试试事发时段的 Time Machine 中该站点目录的副本。还可以选 ST 用户目录下 backups 文件夹的副本查找 JSONL。</li>
+<li>本工具分段扫描 Chrome 的 .indexeddb.blob 大文件，包括常见的 Snappy 压缩记录。其他类型文件仍限 256 MiB。若某份记录只存在于已崩溃页面的内存，磁盘中可能没有它。</li>
+</ol></details>
+<details><summary>找到之后如何导回 SillyTavern？</summary><ol>
+<li>核对角色、聊天名、时间和末尾消息。保存可能需要的每个版本，保留数据库副本。</li>
+<li>先备份 ST 上的现有聊天，再在对应角色的“管理聊天记录”中用“导入聊天”选择 JSONL。打开新导入的聊天核对分支。</li></ol></details>
+<details id="about">
+<summary>关于、许可证与下载源码</summary>
+<p>ST Draft Rescue 是非官方离线工具。兼容清绝（qingjue）开发的「咕咕助手 - 聊天草稿守护」的快照格式，未捆绑原插件。与原作者及 SillyTavern 无隶属或背书关系。</p>
+<p>Copyright © 2026 ST Draft Rescue contributors. 本程序按 GNU AGPL 第 3 版或任何后续版本提供，可按许可使用、修改和再分发，不提供担保。</p>
+<p><a download="st-draft-rescue-source.zip" href="data:application/zip;base64,{{SOURCE_ZIP}}">保存本版本完整源码（离线 ZIP）</a> · 含源文件、构建脚本、上游出处与许可声明。</p>
+<details><summary>GNU AGPL-3.0-or-later 全文</summary><pre>{{AGPL}}</pre></details>
+<details><summary>第三方解压组件：fzstd 0.1.1（MIT）</summary><pre>{{MIT}}</pre></details>
+</details>
+<footer class="minor">ST Draft Rescue · 非官方独立工具 · AGPL-3.0-or-later · 本页仅读取所选文件，不会把聊天发到网络。</footer>
+</main>
+<script type="text/plain" id="worker">/*WORKER*/</script>
+<script>/*APP*/</script>
+</body></html>
